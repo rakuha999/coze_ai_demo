@@ -1,6 +1,19 @@
 const ipt = document.getElementById('ipt');
+const bot_id = document.getElementById('bot_id');
+const token = document.getElementById('token');
+const btn = document.getElementById('btn');
 const reply = document.getElementById('reply');
 const endpoint = 'https://api.coze.cn/v3/chat';
+
+// btn 保存bot_id和token到localStorage中
+btn.addEventListener('click', function() {
+  if (!bot_id.value || !token.value) {
+    alert('请填写Bot ID和Token');
+    return;
+  }
+  localStorage.setItem('bot_id', bot_id.value);
+  localStorage.setItem('token', token.value);
+});
 
 // 引入marked.js用于Markdown转HTML
 // 请确保在HTML中引入marked.js，例如:
@@ -34,7 +47,7 @@ let isTyping = false;            // 是否正在打字
 let messageQueue = [];           // 消息队列
 let bufferedContent = '';        // 缓冲未处理完的内容
 
-async function send(event) {
+async function send(event, token, bot_id) {
   const prompt = event.target.value;
   
   // 清空输入框
@@ -48,8 +61,8 @@ async function send(event) {
   
   const payload = {
     conversation_id: '',
-    bot_id: '7602945322771988521',
-    user_id: '696438347282704',
+    bot_id,
+    user_id: '696438347282704', // 随意
     additional_messages: [
       {
         role: 'user',
@@ -65,7 +78,8 @@ async function send(event) {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer pat_tPYrRe3EH0pvXw5pjm5Y5p65bW9gjmyNWw5TwxSp8qPzEegkp914IfcYwuZ5xis7`,
+
+        Authorization: `Bearer ${token}`,
       },
       body: JSON.stringify(payload),
     });
@@ -419,8 +433,11 @@ function scrollToBottom() {
 
 // 添加事件监听
 ipt.addEventListener('keypress', function(event) {
-  if (event.key === 'Enter' && ipt.value.trim()) {
-    send(event);
+  // 取出localStorage内的bot_id和token
+  const bot_id = localStorage.getItem('bot_id');
+  const token = localStorage.getItem('token');
+  if (event.key === 'Enter' && ipt.value.trim() && bot_id && token) {
+    send(event, token, bot_id);
   }
 });
 
